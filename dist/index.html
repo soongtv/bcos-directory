@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BCOS Certified Directory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tier-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+        .tier-l0 { background-color: #6b7280; color: white; }
+        .tier-l1 { background-color: #3b82f6; color: white; }
+        .tier-l2 { background-color: #10b981; color: white; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Header -->
+    <header class="bg-gray-800 border-b border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-white">🏆 BCOS Certified Directory</h1>
+                    <p class="text-gray-400 mt-1">Browse certified projects with trust metadata</p>
+                </div>
+                <div class="text-right">
+                    <div class="text-sm text-gray-400">Last Updated</div>
+                    <div id="lastUpdated" class="text-white font-mono">--</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Search & Filter -->
+        <section class="mb-8">
+            <div class="flex flex-col md:flex-row gap-4">
+                <div class="flex-1">
+                    <input type="text" id="searchInput" placeholder="Search projects..." 
+                           class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <select id="categoryFilter" class="px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-500">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+                <div>
+                    <select id="tierFilter" class="px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-500">
+                        <option value="">All Tiers</option>
+                        <option value="L0">L0 - Basic</option>
+                        <option value="L1">L1 - Verified</option>
+                        <option value="L2">L2 - Certified</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats -->
+        <section class="mb-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                    <div class="text-2xl font-bold text-white" id="totalProjects">0</div>
+                    <div class="text-sm text-gray-400">Total Projects</div>
+                </div>
+                <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                    <div class="text-2xl font-bold text-white" id="l2Projects">0</div>
+                    <div class="text-sm text-gray-400">L2 Certified</div>
+                </div>
+                <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                    <div class="text-2xl font-bold text-white" id="l1Projects">0</div>
+                    <div class="text-sm text-gray-400">L1 Verified</div>
+                </div>
+                <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                    <div class="text-2xl font-bold text-white" id="categories">0</div>
+                    <div class="text-sm text-gray-400">Categories</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Grid -->
+        <section>
+            <h2 class="text-xl font-semibold mb-4">Certified Projects</h2>
+            <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Projects will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Badge Embed Code -->
+        <section class="mt-12">
+            <h2 class="text-xl font-semibold mb-4">Badge Embed Code</h2>
+            <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+                <p class="text-gray-400 mb-4">Add this badge to your project README:</p>
+                <pre class="bg-gray-900 p-4 rounded text-sm overflow-x-auto text-green-400">[![BCOS Certified](https://bcos.directory/badge.svg)](https://bcos.directory)</pre>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 border-t border-gray-700 mt-12">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="text-gray-400 text-sm">
+                    BCOS Certified Directory - Building trust through attestation
+                </div>
+                <div class="text-gray-400 text-sm">
+                    Add your project via PR
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let projectsData = [];
+        let categoriesData = [];
+
+        // Load projects data
+        async function loadProjects() {
+            try {
+                const response = await fetch('data/projects.json');
+                const data = await response.json();
+                projectsData = data.projects || [];
+                categoriesData = data.categories || [];
+                
+                document.getElementById('lastUpdated').textContent = new Date(data.last_updated).toLocaleDateString();
+                
+                populateCategoryFilter();
+                renderProjects(projectsData);
+                updateStats();
+            } catch (error) {
+                console.error('Failed to load projects:', error);
+                document.getElementById('projectsGrid').innerHTML = 
+                    '<div class="col-span-full text-center text-gray-400 py-8">Failed to load projects</div>';
+            }
+        }
+
+        // Populate category filter
+        function populateCategoryFilter() {
+            const select = document.getElementById('categoryFilter');
+            categoriesData.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat.id;
+                option.textContent = cat.name;
+                select.appendChild(option);
+            });
+        }
+
+        // Render projects
+        function renderProjects(projects) {
+            const grid = document.getElementById('projectsGrid');
+            
+            if (projects.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center text-gray-400 py-8">No projects found</div>';
+                return;
+            }
+
+            grid.innerHTML = projects.map(project => `
+                <div class="bg-gray-800 rounded-lg border border-gray-700 p-6 hover:border-blue-500 transition">
+                    <div class="flex items-start justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-white">${project.name}</h3>
+                            <a href="${project.url}" target="_blank" class="text-blue-400 hover:text-blue-300 text-sm">${project.url}</a>
+                        </div>
+                        <span class="tier-badge tier-${project.bcos_tier.toLowerCase()}">${project.bcos_tier}</span>
+                    </div>
+                    
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-center text-gray-400">
+                            <span class="w-24">GitHub:</span>
+                            <a href="${project.github}" target="_blank" class="text-blue-400 hover:text-blue-300 truncate">View Repo</a>
+                        </div>
+                        <div class="flex items-center text-gray-400">
+                            <span class="w-24">Category:</span>
+                            <span class="text-white">${getCategoryName(project.category)}</span>
+                        </div>
+                        <div class="flex items-center text-gray-400">
+                            <span class="w-24">Attested:</span>
+                            <span class="font-mono text-xs text-gray-300">${project.attested_sha.substring(0, 16)}...</span>
+                        </div>
+                        <div class="flex items-center text-gray-400">
+                            <span class="w-24">SBOM:</span>
+                            <span class="font-mono text-xs text-gray-300">${project.sbom_hash.substring(0, 16)}...</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 pt-4 border-t border-gray-700">
+                        <p class="text-gray-400 text-sm">${project.review_note}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Get category name
+        function getCategoryName(categoryId) {
+            const cat = categoriesData.find(c => c.id === categoryId);
+            return cat ? cat.name : categoryId;
+        }
+
+        // Update stats
+        function updateStats() {
+            document.getElementById('totalProjects').textContent = projectsData.length;
+            document.getElementById('l2Projects').textContent = projectsData.filter(p => p.bcos_tier === 'L2').length;
+            document.getElementById('l1Projects').textContent = projectsData.filter(p => p.bcos_tier === 'L1').length;
+            document.getElementById('categories').textContent = categoriesData.length;
+        }
+
+        // Filter projects
+        function filterProjects() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const tierFilter = document.getElementById('tierFilter').value;
+
+            const filtered = projectsData.filter(project => {
+                const matchesSearch = project.name.toLowerCase().includes(searchTerm) ||
+                                     project.review_note.toLowerCase().includes(searchTerm);
+                const matchesCategory = !categoryFilter || project.category === categoryFilter;
+                const matchesTier = !tierFilter || project.bcos_tier === tierFilter;
+
+                return matchesSearch && matchesCategory && matchesTier;
+            });
+
+            renderProjects(filtered);
+        }
+
+        // Event listeners
+        document.getElementById('searchInput').addEventListener('input', filterProjects);
+        document.getElementById('categoryFilter').addEventListener('change', filterProjects);
+        document.getElementById('tierFilter').addEventListener('change', filterProjects);
+
+        // Initialize
+        loadProjects();
+    </script>
+</body>
+</html>

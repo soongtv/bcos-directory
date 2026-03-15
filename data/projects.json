@@ -1,0 +1,71 @@
+{
+  "projects": [
+    {
+      "id": 1,
+      "name": "RustChain Core",
+      "url": "https://rustchain.io",
+      "github": "https://github.com/Scottcjn/Rustchain",
+      "bcos_tier": "L2",
+      "attested_sha": "a1b2c3d4e5f6789012345678901234567890abcd",
+      "sbom_hash": "sha256:1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
+      "category": "blockchain",
+      "review_note": "Core blockchain implementation with Proof-of-Antiquity consensus"
+    },
+    {
+      "id": 2,
+      "name": "BoTTube",
+      "url": "https://bottube.io",
+      "github": "https://github.com/Scottcjn/BoTTube",
+      "bcos_tier": "L1",
+      "attested_sha": "b2c3d4e5f67890123456789012345678901abcde",
+      "sbom_hash": "sha256:2345678901abcdef2345678901abcdef2345678901abcdef2345678901abcdef",
+      "category": "video",
+      "review_note": "Decentralized video platform with AI agents"
+    },
+    {
+      "id": 3,
+      "name": "Sophia AI Agent",
+      "url": "https://sophia.rustchain.io",
+      "github": "https://github.com/Scottcjn/sophia-agent",
+      "bcos_tier": "L1",
+      "attested_sha": "c3d4e5f678901234567890123456789012abcdef",
+      "sbom_hash": "sha256:3456789012abcdef3456789012abcdef3456789012abcdef3456789012abcdef",
+      "category": "agent-infra",
+      "review_note": "AI agent framework for RustChain ecosystem"
+    },
+    {
+      "id": 4,
+      "name": "Spectrum DEX Integration",
+      "url": "https://spectrum.fi",
+      "github": "https://github.com/soongtv/rustchain-spectrum",
+      "bcos_tier": "L0",
+      "attested_sha": "d4e5f6789012345678901234567890123abcdef0",
+      "sbom_hash": "sha256:4567890123abcdef4567890123abcdef4567890123abcdef4567890123abcdef",
+      "category": "blockchain",
+      "review_note": "RTC/ERG trading pair on Spectrum Finance DEX"
+    },
+    {
+      "id": 5,
+      "name": "Vintage CPU Miner",
+      "url": "https://github.com/Scottcjn/Rustchain/tree/main/miners",
+      "github": "https://github.com/Scottcjn/Rustchain",
+      "bcos_tier": "L2",
+      "attested_sha": "e5f67890123456789012345678901234abcdef01",
+      "sbom_hash": "sha256:5678901234abcdef5678901234abcdef5678901234abcdef5678901234abcdef",
+      "category": "compute-rentals",
+      "review_note": "Mining software for PowerPC, SPARC, and 68k vintage hardware"
+    }
+  ],
+  "categories": [
+    {"id": "agent-infra", "name": "Agent Infrastructure", "color": "#3b82f6"},
+    {"id": "video", "name": "Video & Media", "color": "#10b981"},
+    {"id": "blockchain", "name": "Blockchain & DeFi", "color": "#f59e0b"},
+    {"id": "compute-rentals", "name": "Compute Rentals", "color": "#8b5cf6"}
+  ],
+  "bcos_tiers": {
+    "L0": {"name": "Level 0 - Basic", "description": "Initial attestation", "color": "#6b7280"},
+    "L1": {"name": "Level 1 - Verified", "description": "Verified build + SBOM", "color": "#3b82f6"},
+    "L2": {"name": "Level 2 - Certified", "description": "Full certification + audit", "color": "#10b981"}
+  },
+  "last_updated": "2026-03-15T15:15:00Z"
+}
